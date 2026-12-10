@@ -8,8 +8,8 @@
 <body><header><div><strong>Roomcraft</strong><small>Furniture planner</small></div><div class="actions"><button id="export">Export plan (JSON)</button><button id="import">Import plan (JSON)</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <main><section class="intro"><h1>Make room for home.</h1><p>Arrange furniture in each room and see how the rooms fit together on each floor.</p></section>
 <div class="layout"><aside class="panel rooms"><h2>Floors &amp; rooms</h2><nav id="rooms" aria-label="Rooms"></nav><button class="full linklike" id="addRoom">+ Add room</button><div class="listing"><label>Listing dimension format<select id="units"><option value="inches">Feet and inches</option><option value="decimal">Decimal feet</option></select></label><p class="hint" id="unitHint"></p></div></aside>
-<section class="panel studio"><div class="studio-top"><div><h2 id="roomTitle"></h2><div id="roomDetail" class="subtitle"></div></div><div class="actions"><button class="linklike" id="openFloorRoom" hidden>Open room</button><button class="linklike" id="rotateRoom" hidden>Rotate room 90°</button><button class="linklike" id="png" hidden>Download floor PNG</button><button class="linklike" id="editRoom">Edit room</button><button class="linklike" id="copyRoom">Copy layout</button><button class="linklike danger" id="deleteRoom" hidden>Delete room</button></div></div><div class="board" id="board"></div><div class="foot hint" id="fit" aria-live="polite"></div></section>
-<aside class="panel" id="furniture"><h2>Add furniture</h2><p class="hint" id="catalogStatus" role="status">Loading catalog…</p><div class="catalog" id="catalog"></div><button class="full linklike" id="custom">+ Custom piece</button><div class="inspect"><h2>Selected piece</h2><p class="hint" id="noPiece">Select a piece to edit its size or position.</p><form class="stack" id="pieceForm" hidden><label>Name<input name="name" required maxlength="60"></label><div class="pair"><label>Width (in)<input name="w" type="number" min="1" max="1200" step="any" required></label><label>Depth (in)<input name="h" type="number" min="1" max="1200" step="any" required></label><label>From left (in)<input name="x" type="number" step="any" min="-1200" max="1200" required></label><label>From top (in)<input name="y" type="number" step="any" min="-1200" max="1200" required></label></div><button class="primary">Apply changes</button><div class="actions"><button type="button" id="rotate">Rotate 90°</button><button type="button" id="duplicate">Duplicate</button><button type="button" class="danger" id="remove">Remove</button></div></form></div></aside></div><p class="hint footerstatus" id="status" role="status"></p></main>
+<section class="panel studio"><div class="studio-top"><div><h2 id="roomTitle"></h2><div id="roomDetail" class="subtitle"></div></div><div class="actions"><button class="linklike" id="openFloorRoom" hidden>Open room</button><button class="linklike" id="rotateRoom" hidden>Rotate room 90°</button><button class="linklike" id="png" hidden>Download floor PNG</button><button class="linklike" id="editRoom">Edit room</button><button class="linklike" id="rotate" type="button" title="Rotate the selected furniture 90° (R)" disabled>Rotate furniture 90°</button><button class="linklike" id="copyRoom">Copy layout</button><button class="linklike danger" id="deleteRoom" hidden>Delete room</button></div></div><div class="board" id="board"></div><div class="foot hint" id="fit" aria-live="polite"></div></section>
+<aside class="panel" id="furniture"><h2>Add furniture</h2><p class="hint" id="catalogStatus" role="status">Loading catalog…</p><div class="catalog" id="catalog"></div><button class="full linklike" id="custom">+ Custom piece</button><div class="inspect"><h2>Selected piece</h2><p class="hint" id="noPiece">Select a piece to rotate it or edit its size and position.</p><form class="stack" id="pieceForm" hidden><label>Name<input name="name" required maxlength="60"></label><div class="pair"><label>Width (in)<input name="w" type="number" min="1" max="1200" step="any" required></label><label>Depth (in)<input name="h" type="number" min="1" max="1200" step="any" required></label><label>From left (in)<input name="x" type="number" step="any" min="-1200" max="1200" required></label><label>From top (in)<input name="y" type="number" step="any" min="-1200" max="1200" required></label></div><button class="primary">Apply changes</button><div class="actions"><button type="button" id="duplicate">Duplicate</button><button type="button" class="danger" id="remove">Remove</button></div></form></div></aside></div><p class="hint footerstatus" id="status" role="status"></p></main>
 <dialog id="dialog"><form id="roomForm" class="stack"><h2 id="dialogTitle">Edit room</h2><label>Room name<input name="name" required maxlength="60"></label><label>Level<select name="level"><option>First Level</option><option>Second Level</option><option>Basement</option><option>Other Rooms</option></select></label><div class="pair"><label>Width (in)<input name="w" type="number" min="12" max="1200" step="any"></label><label>Depth (in)<input name="h" type="number" min="12" max="1200" step="any"></label></div><p class="hint">Enter both dimensions or leave both blank. Multiply feet by 12 and add any remaining inches.</p><p class="error" id="roomError" role="alert"></p><div class="actions"><button class="primary">Save room</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
 <script src="floor.js"></script>
 <script>
@@ -123,6 +123,7 @@ function updateFit(){
  $('fit').textContent=messages.length?messages.join(' · '):r.pieces.length?'No furniture overlaps or out-of-room pieces. Rugs and openings are excluded from overlap checks.':'Add a piece to start. Grid squares are 1 ft × 1 ft.';
 }
 function position(node,p){
+ node.title=p.name+' · '+p.w+' × '+p.h+' in';
  Object.assign(node.style,{left:p.x*scale+'px',top:p.y*scale+'px',width:p.w*scale+'px',height:p.h*scale+'px'});
 }
 function syncSelection(){
@@ -131,6 +132,7 @@ function syncSelection(){
   node.classList.toggle('selected',current);node.setAttribute('aria-pressed',String(current));
  }
  const p=piece(), form=$('pieceForm');form.hidden=!p;$('noPiece').hidden=!!p;
+ $('rotate').disabled=!p||!dimensions(active());
  if(p)for(const k of ['name','w','h','x','y'])form.elements[k].value=p[k];
 }
 function board(){
@@ -152,7 +154,7 @@ function board(){
  const ordered=[...r.pieces].sort((a,b)=>Number(b.type==='rug')-Number(a.type==='rug'));
  for(const p of ordered){
   const node=button(p.name,()=>{selected=p.id;syncSelection();},'piece '+p.type);
-  node.dataset.id=p.id;node.title=p.name+' · '+p.w+' × '+p.h+' in';position(node,p);
+  node.dataset.id=p.id;node.setAttribute('aria-keyshortcuts','R');position(node,p);
   node.onpointerdown=e=>{
    if(e.button!==0)return;
    selected=p.id;syncSelection();node.focus();node.setPointerCapture(e.pointerId);
@@ -169,6 +171,11 @@ function board(){
   const end=e=>{if(drag?.pointer===e.pointerId){if(drag.moved)save();drag=null;}};
   node.onpointerup=end;node.onpointercancel=end;node.onlostpointercapture=end;
   node.onkeydown=e=>{
+   if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='r'){
+    e.preventDefault();
+    if(!e.repeat)rotateFurniture(p);
+    return;
+   }
    const offsets={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
    if(!offsets[e.key])return;e.preventDefault();
    const [dx,dy]=offsets[e.key],step=e.shiftKey?12:1;
@@ -357,7 +364,7 @@ function render(){
  $('units').value=state.units;
  $('unitHint').textContent=state.units==='inches'?'11.11 is read as 11 ft 11 in.':'11.11 is read as 11.11 ft.';
  const overview=floorView();
- $('openFloorRoom').hidden=!overview;$('rotateRoom').hidden=!overview;
+ $('openFloorRoom').hidden=!overview;$('rotateRoom').hidden=!overview;$('rotate').hidden=!!overview;
  $('png').hidden=!overview;$('editRoom').hidden=!!overview||!canChangeRoom(r);$('copyRoom').hidden=!!overview;
  $('deleteRoom').hidden=!!overview||!canChangeRoom(r)||state.rooms.length<=1;
  $('furniture').hidden=!!overview;
@@ -417,7 +424,25 @@ $('pieceForm').onsubmit=e=>{
  for(const k of ['w','h','x','y'])p[k]=f[k].valueAsNumber;
  save();render();
 };
-$('rotate').onclick=()=>{const p=piece();if(!p)return;[p.w,p.h]=[p.h,p.w];save();render();};
+function rotateFurniture(p){
+ const size=dimensions(active());
+ if(!p||!size||floorView())return;
+ const wasInside=!outside(p,size);
+ const offset=(p.w-p.h)/2;
+ const x=p.x+offset,y=p.y-offset;
+ [p.w,p.h]=[p.h,p.w];
+ const fit=(value,length,limit)=>{
+  const low=wasInside&&length<=limit?0:-1200;
+  const high=wasInside&&length<=limit?limit-length:1200;
+  return Math.max(low,Math.min(high,round(value)));
+ };
+ p.x=fit(x,p.w,size[0]);p.y=fit(y,p.h,size[1]);
+ selected=p.id;
+ const node=[...$('board').querySelectorAll('.piece')].find(item=>item.dataset.id===p.id);
+ if(node)position(node,p);
+ syncSelection();updateFit();save();
+}
+$('rotate').onclick=()=>rotateFurniture(piece());
 $('duplicate').onclick=()=>{const p=piece();if(!p)return;const copy={...p,id:id(),x:Math.min(1200,p.x+6),y:Math.min(1200,p.y+6)};active().pieces.push(copy);selected=copy.id;save();render();};
 $('remove').onclick=()=>{const r=active();r.pieces=r.pieces.filter(p=>p.id!==selected);selected=null;save();render();};
 function download(blob,filename){
