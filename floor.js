@@ -90,6 +90,7 @@ function floorBounds(entries){
 
 const pieceColors={
  sofa:['#cbdcc7','#79917b'],
+ bed:['#ded0ec','#8c78a4'],
  table:['#e8d5b7','#a8885f'],
  rug:['#e7e1cb','#9d8a62'],
  opening:['#dbedfc','#3e718c'],

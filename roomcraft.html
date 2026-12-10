@@ -30,7 +30,7 @@ const canChangeRoom=room=>!!room&&!knownRooms.has(room.id);
 const floorView=()=>state.floor??null;
 const validNumber=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
 const validPair=(s,min,max)=>Array.isArray(s)&&s.length===2&&s.every(v=>validNumber(v,min,max));
-const types=['sofa','table','rug','opening','other'];
+const types=['sofa','bed','table','rug','opening','other'];
 function valid(data){
  return data&&(data.floor==null||floors.includes(data.floor))&&['inches','decimal'].includes(data.units)&&Array.isArray(data.rooms)&&data.rooms.length>0&&
  new Set(data.rooms.map(r=>r?.id)).size===data.rooms.length&&data.rooms.some(r=>r?.id===data.active)&&data.rooms.every(r=>r&&

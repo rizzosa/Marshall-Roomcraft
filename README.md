@@ -4,7 +4,7 @@ Run `python3 -m http.server 8000` from this directory and open `http://localhost
 
 ## Furniture catalog
 
-Edit `furniture.json` to change the catalog. Each entry has a `name`, `width` and `depth` in inches, and a `type` of `sofa`, `table`, `rug`, `opening`, or `other`. Catalog edits apply to newly added pieces.
+Edit `furniture.json` to change the catalog. Each entry has a `name`, `width` and `depth` in inches, and a `type` of `sofa`, `bed`, `table`, `rug`, `opening`, or `other`. Catalog edits apply to newly added pieces.
 
 ## Floor plans
 
