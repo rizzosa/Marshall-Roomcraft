@@ -14,7 +14,7 @@ Choose a floor overview in the sidebar. Drag rooms into position or focus a room
 
 Added rooms and original rooms that came without dimensions have a dotted outline and translucent fill, even after you enter measurements.
 
-Use **Download all floors PNG** in the header to save the three floors in one image at the same scale. PNGs are square and include a numbered key when furniture names need more space. Use **Download floor PNG** from an overview to save a whole floor, or **Download room PNG** in a measured room to save its layout. Use **Export plan (JSON)** and **Import plan (JSON)** to transfer an editable copy of all three floors between computers. Each browser keeps its own copy.
+Use **Download all floors PNG** in the header to save the three floors in one image at the same scale. PNGs are square and include a numbered key when furniture names need more space. The all-floors image places that key in the bottom-right square. Use **Download floor PNG** from an overview to save a whole floor, or **Download room PNG** in a measured room to save its layout. Use **Export plan (JSON)** and **Import plan (JSON)** to transfer an editable copy of all three floors between computers. Each browser keeps its own copy.
 
 ## GitHub Pages
 
