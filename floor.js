@@ -97,7 +97,7 @@ const pieceColors={
  other:['#ded0ec','#8c78a4']
 };
 
-function paintFloor(ctx, entries, pixelsPerInch){
+function paintFloor(ctx, entries, pixelsPerInch, showPieceNames=true){
  for(const entry of entries){
   const {room,x,y,w,h,measured,estimated}=entry;
   const dotted=estimated||!measured;
@@ -118,6 +118,7 @@ function paintFloor(ctx, entries, pixelsPerInch){
     ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=.65/pixelsPerInch;
     const [px,py,pw,ph]=floorPiece(p,entry);
     ctx.fillRect(px,py,pw,ph);ctx.strokeRect(px,py,pw,ph);
+    if(!showPieceNames)continue;
     const font=Math.min(ph*.55,9/pixelsPerInch,pw/3);
     if(font*pixelsPerInch<6)continue;
     ctx.font=font+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -149,36 +150,109 @@ function paintFloor(ctx, entries, pixelsPerInch){
  }
 }
 
-function exportPlansPng(plans){
- const margin=48, heading=60, emptyHeight=28;
- const sections=plans.map(({title,entries})=>({
-  title,entries,bounds:entries.length?floorBounds(entries):null
- }));
- const widest=Math.max(1,...sections.map(section=>section.bounds?.w??0));
- const totalDepth=sections.reduce((sum,section)=>sum+(section.bounds?.h??0),0);
- const ratio=Math.min(8,2240/widest,(sections.length===1?2240:4000)/Math.max(1,totalDepth));
- const height=bounds=>bounds?Math.ceil(bounds.h*ratio):emptyHeight;
- const canvas=document.createElement('canvas');
- canvas.width=Math.max(320,Math.ceil(widest*ratio)+margin*2);
- canvas.height=margin+sections.reduce((sum,section)=>sum+heading+height(section.bounds)+margin,0);
- const ctx=canvas.getContext('2d');
- ctx.fillStyle='#edf0e8';ctx.fillRect(0,0,canvas.width,canvas.height);
- let top=margin;
- for(const {title,entries,bounds} of sections){
-  ctx.fillStyle='#17362b';ctx.font='600 42px Georgia';ctx.textBaseline='top';
-  ctx.fillText(title,margin,top,canvas.width-margin*2);
-  if(bounds){
-   const {x,y,w}=bounds;
-   ctx.save();
-   ctx.translate((canvas.width-w*ratio)/2-x*ratio,top+heading-y*ratio);
-   ctx.scale(ratio,ratio);
-   paintFloor(ctx,entries,ratio/2);
-   ctx.restore();
+function wrapFurnitureLabel(ctx,name,width){
+ const lines=[];
+ let line='';
+ for(const word of name.trim().split(/\s+/)){
+  if(ctx.measureText(word).width>width)return [];
+  const candidate=line?line+' '+word:word;
+  if(ctx.measureText(candidate).width<=width){
+   line=candidate;
   }else{
-   ctx.font='16px system-ui';
-   ctx.fillText('No rooms on this floor',margin,top+heading);
+   lines.push(line);line=word;
   }
-  top+=heading+height(bounds)+margin;
  }
+ lines.push(line);
+ return lines;
+}
+
+function exportFurnitureBoxes(entries){
+ const boxes=[];
+ for(const entry of entries){
+  if(!entry.measured)continue;
+  for(const piece of entry.room.pieces){
+   const [x,y,w,h]=floorPiece(piece,entry);
+   const left=Math.max(0,x),top=Math.max(0,y);
+   const width=Math.min(entry.w,x+w)-left,height=Math.min(entry.h,y+h)-top;
+   if(width>0&&height>0)boxes.push({
+    name:piece.name,x:entry.x+left+width/2,y:entry.y+top+height/2,w:width,h:height
+   });
+  }
+ }
+ return boxes;
+}
+
+function paintFurnitureLabels(ctx,boxes,originX,originY,ratio){
+ const font=27, lineHeight=33, key=[];
+ for(const box of boxes){
+  const x=originX+box.x*ratio,y=originY+box.y*ratio;
+  ctx.font='700 '+font+'px system-ui';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const lines=wrapFurnitureLabel(ctx,box.name,box.w*ratio-14);
+  if(lines.length&&lines.length<=3&&lines.length*lineHeight<=box.h*ratio-8){
+   ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineJoin='round';
+   ctx.fillStyle='#17362b';
+   lines.forEach((line,index)=>{
+    const baseline=y+(index-(lines.length-1)/2)*lineHeight;
+    ctx.strokeText(line,x,baseline);ctx.fillText(line,x,baseline);
+   });
+  }else{
+   const number=String(key.push(box.name));
+   const badgeWidth=Math.max(32,20+number.length*14);
+   ctx.fillStyle='#17362b';ctx.fillRect(x-badgeWidth/2,y-17,badgeWidth,34);
+   ctx.strokeStyle='#fff';ctx.lineWidth=2;
+   ctx.strokeRect(x-badgeWidth/2,y-17,badgeWidth,34);
+   ctx.fillStyle='#fff';ctx.font='700 22px system-ui';ctx.fillText(number,x,y);
+  }
+ }
+ return key;
+}
+
+function exportPlansPng(plans){
+ const combined=plans.length>1, canvasSize=combined?3000:2400;
+ const margin=56,gap=64,heading=86;
+ const tile=combined?(canvasSize-margin*2-gap)/2:canvasSize-margin*2;
+ const columns=combined?2:3;
+ const canvas=document.createElement('canvas');
+ canvas.width=canvasSize;canvas.height=canvasSize;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#edf0e8';ctx.fillRect(0,0,canvasSize,canvasSize);
+ const sections=plans.map(({title,entries})=>{
+  const boxes=exportFurnitureBoxes(entries);
+  const keyRows=Math.ceil(boxes.length/columns);
+  const keyHeight=keyRows?Math.min(tile*.36,24+keyRows*36):0;
+  return {title,entries,boxes,keyHeight,bounds:entries.length?floorBounds(entries):null};
+ });
+ const ratio=Math.min(14,...sections.filter(section=>section.bounds).map(({bounds,keyHeight})=>
+  Math.min((tile-48)/bounds.w,(tile-heading-keyHeight-48)/bounds.h)));
+ sections.forEach(({title,entries,boxes,bounds,keyHeight},index)=>{
+  const left=combined&&index===2?margin+(tile+gap)/2:margin+index%2*(tile+gap);
+  const top=margin+Math.floor(index/2)*(tile+gap);
+  ctx.fillStyle='#17362b';ctx.font='600 46px Georgia';
+  ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillText(title,left,top,tile);
+  if(!bounds){
+   ctx.font='24px system-ui';ctx.fillText('No rooms on this floor',left,top+heading);
+   return;
+  }
+  const {x,y,w,h}=bounds;
+  const originX=left+(tile-w*ratio)/2-x*ratio;
+  const originY=top+heading+(tile-heading-keyHeight-h*ratio)/2-y*ratio;
+  ctx.save();
+  ctx.translate(originX,originY);ctx.scale(ratio,ratio);
+  paintFloor(ctx,entries,ratio/2,false);
+  ctx.restore();
+  const key=paintFurnitureLabels(ctx,boxes,originX,originY,ratio);
+  if(!key.length)return;
+  const rows=Math.ceil(key.length/columns),rowHeight=Math.min(36,(keyHeight-24)/rows);
+  const columnWidth=tile/columns;
+  ctx.fillStyle='#17362b';ctx.font='600 '+Math.min(25,rowHeight*.74)+'px system-ui';
+  ctx.textAlign='left';ctx.textBaseline='top';
+  key.forEach((name,item)=>{
+   const keyX=left+Math.floor(item/rows)*columnWidth;
+   const keyY=top+tile-keyHeight+12+(item%rows)*rowHeight;
+   ctx.fillText((item+1)+'. '+name,keyX,keyY,columnWidth-22);
+  });
+ });
  return canvas;
 }
