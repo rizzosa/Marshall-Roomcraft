@@ -149,19 +149,36 @@ function paintFloor(ctx, entries, pixelsPerInch){
  }
 }
 
-function exportFloorPng(title, entries){
- const {x,y,w,h}=floorBounds(entries);
- const ratio=Math.min(8,2240/Math.max(w,h)), margin=48, heading=60;
+function exportPlansPng(plans){
+ const margin=48, heading=60, emptyHeight=28;
+ const sections=plans.map(({title,entries})=>({
+  title,entries,bounds:entries.length?floorBounds(entries):null
+ }));
+ const widest=Math.max(1,...sections.map(section=>section.bounds?.w??0));
+ const totalDepth=sections.reduce((sum,section)=>sum+(section.bounds?.h??0),0);
+ const ratio=Math.min(8,2240/widest,(sections.length===1?2240:4000)/Math.max(1,totalDepth));
+ const height=bounds=>bounds?Math.ceil(bounds.h*ratio):emptyHeight;
  const canvas=document.createElement('canvas');
- canvas.width=Math.max(320,Math.ceil(w*ratio)+margin*2);
- canvas.height=Math.ceil(h*ratio)+margin*2+heading;
+ canvas.width=Math.max(320,Math.ceil(widest*ratio)+margin*2);
+ canvas.height=margin+sections.reduce((sum,section)=>sum+heading+height(section.bounds)+margin,0);
  const ctx=canvas.getContext('2d');
  ctx.fillStyle='#edf0e8';ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle='#17362b';ctx.font='600 42px Georgia';ctx.textBaseline='top';
- ctx.fillText(title,margin,margin);
- // Draw labels and edges at twice the on-screen size for the higher-resolution image.
- ctx.translate((canvas.width-w*ratio)/2-x*ratio,margin+heading-y*ratio);
- ctx.scale(ratio,ratio);
- paintFloor(ctx,entries,ratio/2);
+ let top=margin;
+ for(const {title,entries,bounds} of sections){
+  ctx.fillStyle='#17362b';ctx.font='600 42px Georgia';ctx.textBaseline='top';
+  ctx.fillText(title,margin,top,canvas.width-margin*2);
+  if(bounds){
+   const {x,y,w}=bounds;
+   ctx.save();
+   ctx.translate((canvas.width-w*ratio)/2-x*ratio,top+heading-y*ratio);
+   ctx.scale(ratio,ratio);
+   paintFloor(ctx,entries,ratio/2);
+   ctx.restore();
+  }else{
+   ctx.font='16px system-ui';
+   ctx.fillText('No rooms on this floor',margin,top+heading);
+  }
+  top+=heading+height(bounds)+margin;
+ }
  return canvas;
 }
