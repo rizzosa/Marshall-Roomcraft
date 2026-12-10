@@ -1,0 +1,18 @@
+[
+  {"name":"Sam Couch","width":84,"depth":36,"type":"sofa"},
+  {"name":"Sam Bed","width":54,"depth":75,"type":"bed"},
+  {"name":"Little Ladies Flower","width":22,"depth":22,"type":"bed"},
+  {"name":"Sam Coffee Table","width":47.25,"depth":23.25,"type":"table"},
+  {"name":"Sam Desk","width":56,"depth":56,"type":"table"},
+  {"name":"Sam Small Bookshelf","width":9.5,"depth":24.5,"type":"other"},
+  {"name":"Sam Large Bookshelf","width":9.25,"depth":23.5,"type":"other"},
+  {"name":"Little Ladies Litter Cabinet","width":11.25,"depth":36,"type":"other"},
+  {"name":"6 Block Storage","width":36,"depth":11.5,"type":"other"},
+  {"name":"Sam Storage Rack","width":18,"depth":47.5,"type":"other"},
+  {"name":"Sam Shoe Rack","width":13.5,"depth":28.25,"type":"other"},
+  {"name":"Sam Dresser","width":16,"depth":52.5,"type":"other"},
+  {"name":"Keyboard","width":16,"depth":50.75,"type":"other"},
+  {"name":"Sam TV","width":44.5,"depth":12,"type":"other"},
+  {"name":"Sam Nightstand 1","width":11.75,"depth":16,"type":"other"},
+  {"name":"Sam Nightstand 2","width":11.75,"depth":16,"type":"other"}
+]

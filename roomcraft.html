@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Roomcraft · Furniture planner</title>
+<style>
+:root{font:16px system-ui;color:#23382e;background:#f4f5ef;--green:#234638;--line:#dce2d8;--muted:#53675d}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button,select,input{border:1px solid var(--line);border-radius:8px;background:white;padding:.55rem .7rem}button{cursor:pointer}button:hover{border-color:#567a68}button:focus-visible{outline:3px solid #8e72b2;outline-offset:2px}button:disabled{opacity:.48;cursor:default}h1,h2,p{margin:0}header{background:#17362b;color:white;padding:17px max(20px,4vw);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header button{background:#24483a;border-color:#5b7667;color:white}header strong{font:700 1.55rem Georgia}header small{color:#c8d9cc;margin-left:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}main{max-width:1560px;margin:auto;padding:25px clamp(12px,3vw,42px)}h1{font:500 clamp(2.4rem,5vw,4rem)/1 Georgia;letter-spacing:-.045em}.intro p{margin:10px 0 20px;color:var(--muted)}.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 252px;gap:14px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.panel h2{font-size:1rem;margin-bottom:10px}.group{color:var(--muted);font-size:.79rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 5px}.room{width:100%;text-align:left;display:block;border-color:transparent;padding:7px 9px;margin-bottom:2px}.room span{display:block;font-size:.79rem;color:var(--muted);margin-top:2px}.room.active{background:#e4eee3;border-color:#bfd2c1}.studio{padding:0;overflow:hidden}.studio-top{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.studio-top h2{margin:0;font-size:1.2rem}.subtitle,.hint{color:var(--muted);font-size:.875rem}.board{position:relative;background:#edf0e8;min-height:470px;height:min(57vh,620px);overflow:hidden;border-block:1px solid var(--line);display:grid;place-items:center}.plan{position:absolute;box-sizing:content-box;border:3px solid #274437;background-color:#fcfcf5;background-image:linear-gradient(to right,#dfe6d9 1px,transparent 1px),linear-gradient(to bottom,#dfe6d9 1px,transparent 1px);touch-action:none}.dim{position:absolute;color:#40594b;font-size:.82rem;white-space:nowrap}.top-dim{bottom:100%;left:50%;transform:translate(-50%,-9px)}.side-dim{left:100%;top:50%;transform:translate(10px,-50%);writing-mode:vertical-rl}.piece{position:absolute;display:grid;place-items:center;padding:1px;border-radius:6px;font-size:clamp(9px,1vw,13px);line-height:1.07;text-align:center;overflow:hidden;user-select:none;touch-action:none;border:1px solid #8c78a4;background:#ded0ec;cursor:grab}.piece.sofa{background:#cbdcc7;border-color:#79917b}.piece.table{background:#e8d5b7;border-color:#a8885f}.piece.rug{background:#e7e1cb99;border:1px dashed #9d8a62}.piece.opening{background:#dbedfc;border:1px dashed #3e718c;border-radius:1px}.piece.selected{outline:2px solid #603a85;outline-offset:2px;z-index:2}.piece.overlap{border:2px solid #ad5028}.piece.outside{border:2px dashed #ad5028}.foot{padding:12px 16px;min-height:44px}.empty{text-align:center;padding:22px}.empty p{margin:8px 0 14px}.primary{background:var(--green);color:white;border-color:var(--green)}.catalog{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.catalog button{font-size:.85rem;text-align:left;padding:8px}.catalog small{display:block;color:var(--muted);margin-top:3px}.stack{display:grid;gap:9px}label{display:grid;gap:4px;font-size:.875rem}input,select{width:100%;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.inspect{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}.inspect button{font-size:.86rem}.danger{color:#872e35}.listing{margin-top:15px;display:grid;gap:6px}.listing select{font-size:.85rem}.listing p{font-size:.8rem}dialog{width:min(430px,calc(100% - 32px));border:1px solid var(--line);border-radius:16px;padding:22px;color:inherit}dialog::backdrop{background:#172e26a6}dialog h2{margin-bottom:14px}.error{color:#92351e}.footerstatus{min-height:1.4em;margin-top:10px}.linklike{font-size:.85rem;padding:6px 8px}.full{width:100%}[hidden]{display:none!important}
+@media(max-width:1060px){.layout{grid-template-columns:170px minmax(0,1fr) 210px}.panel:not(.studio){padding:12px}}@media(max-width:810px){.layout{grid-template-columns:minmax(0,1fr) 220px}.rooms{grid-column:1/-1}.rooms nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.group{margin-top:5px}.board{height:440px;min-height:0}}@media(max-width:575px){.layout{grid-template-columns:1fr}.rooms{grid-column:auto}.board{height:350px}header small{display:none}.rooms nav{grid-template-columns:1fr 1fr}}
+.floor-link{font-weight:650}.floor-layout .studio{grid-column:2/-1}@media(max-width:810px){.floor-layout .studio{grid-column:1/-1}}.floor-board canvas,.floor-room,.floor-edge{position:absolute}.floor-room{background:transparent;border:0;border-radius:2px;touch-action:none;cursor:grab;padding:0}.floor-room:active{cursor:grabbing}.floor-room:hover{box-shadow:inset 0 0 0 2px #567a68}.floor-room:focus-visible{z-index:1}.floor-room[aria-pressed=true]{box-shadow:inset 0 0 0 2px #603a85}.floor-edge{background:#603a85;border:2px solid #fff;border-radius:6px;padding:0;z-index:3;touch-action:none}.floor-edge:hover{background:#482868;border-color:#fff}.floor-edge.horizontal{cursor:ns-resize;transform:translate(-50%,-50%);width:24px;height:12px}.floor-edge.vertical{cursor:ew-resize;transform:translate(-50%,-50%);width:12px;height:24px}
+</style></head>
+<body><header><div><strong>Roomcraft</strong><small>Furniture planner</small></div><div class="actions"><button id="export">Export plan (JSON)</button><button id="import">Import plan (JSON)</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<main><section class="intro"><h1>Make room for home.</h1><p>Arrange furniture in each room and see how the rooms fit together on each floor.</p></section>
+<div class="layout"><aside class="panel rooms"><h2>Floors &amp; rooms</h2><nav id="rooms" aria-label="Rooms"></nav><button class="full linklike" id="addRoom">+ Add room</button><div class="listing"><label>Listing dimension format<select id="units"><option value="inches">Feet and inches</option><option value="decimal">Decimal feet</option></select></label><p class="hint" id="unitHint"></p></div></aside>
+<section class="panel studio"><div class="studio-top"><div><h2 id="roomTitle"></h2><div id="roomDetail" class="subtitle"></div></div><div class="actions"><button class="linklike" id="openFloorRoom" hidden>Open room</button><button class="linklike" id="rotateRoom" hidden>Rotate room 90°</button><button class="linklike" id="png" hidden>Download floor PNG</button><button class="linklike" id="editRoom">Edit room</button><button class="linklike" id="copyRoom">Copy layout</button><button class="linklike danger" id="deleteRoom" hidden>Delete room</button></div></div><div class="board" id="board"></div><div class="foot hint" id="fit" aria-live="polite"></div></section>
+<aside class="panel" id="furniture"><h2>Add furniture</h2><p class="hint" id="catalogStatus" role="status">Loading catalog…</p><div class="catalog" id="catalog"></div><button class="full linklike" id="custom">+ Custom piece</button><div class="inspect"><h2>Selected piece</h2><p class="hint" id="noPiece">Select a piece to edit its size or position.</p><form class="stack" id="pieceForm" hidden><label>Name<input name="name" required maxlength="60"></label><div class="pair"><label>Width (in)<input name="w" type="number" min="1" max="1200" step="any" required></label><label>Depth (in)<input name="h" type="number" min="1" max="1200" step="any" required></label><label>From left (in)<input name="x" type="number" step="any" min="-1200" max="1200" required></label><label>From top (in)<input name="y" type="number" step="any" min="-1200" max="1200" required></label></div><button class="primary">Apply changes</button><div class="actions"><button type="button" id="rotate">Rotate 90°</button><button type="button" id="duplicate">Duplicate</button><button type="button" class="danger" id="remove">Remove</button></div></form></div></aside></div><p class="hint footerstatus" id="status" role="status"></p></main>
+<dialog id="dialog"><form id="roomForm" class="stack"><h2 id="dialogTitle">Edit room</h2><label>Room name<input name="name" required maxlength="60"></label><label>Level<select name="level"><option>First Level</option><option>Second Level</option><option>Basement</option><option>Other Rooms</option></select></label><div class="pair"><label>Width (in)<input name="w" type="number" min="12" max="1200" step="any"></label><label>Depth (in)<input name="h" type="number" min="12" max="1200" step="any"></label></div><p class="hint">Enter both dimensions or leave both blank. Multiply feet by 12 and add any remaining inches.</p><p class="error" id="roomError" role="alert"></p><div class="actions"><button class="primary">Save room</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+<script src="floor.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=['First Level','Second Level','Basement','Other Rooms'];
+const source=[
+ [0,'Dining Room','13.2','13.8'],[0,'Half Bath'],[0,'Kitchen','11.4','12.3'],[0,'Living Room','13.2','13.4'],
+ [1,'Bedroom 2','13.2','13.4'],[1,'Bedroom 3','12.6','11.8'],[1,'Full Bath',null,null,'Shower'],[1,'Primary Bedroom','13.2','13.9'],
+ [2,'Bedroom 4','12.5','11.11'],[2,'Full Bath',null,null,'Tub & shower'],[2,'Laundry'],[2,'Recreation','12.9','18.1'],
+ [3,'Full Bath',null,null,'Shower']
+];
+const defaults={units:'inches',active:'r3',rooms:source.map(([level,name,w,h,note],i)=>({id:'r'+i,level:levels[level],name,raw:w?[w,h]:null,size:null,note:note||'',pieces:[]}))};
+const key='roomcraft-v1';
+const floors=levels.slice(0,3);
+const knownRooms=new Map(defaults.rooms.filter(room=>room.raw).map(room=>[room.id,room.raw]));
+const canChangeRoom=room=>!!room&&!knownRooms.has(room.id);
+const floorView=()=>state.floor??null;
+const validNumber=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
+const validPair=(s,min,max)=>Array.isArray(s)&&s.length===2&&s.every(v=>validNumber(v,min,max));
+const types=['sofa','table','rug','opening','other'];
+function valid(data){
+ return data&&(data.floor==null||floors.includes(data.floor))&&['inches','decimal'].includes(data.units)&&Array.isArray(data.rooms)&&data.rooms.length>0&&
+ new Set(data.rooms.map(r=>r?.id)).size===data.rooms.length&&data.rooms.some(r=>r?.id===data.active)&&data.rooms.every(r=>r&&
+ typeof r.id==='string'&&typeof r.name==='string'&&r.name.trim()&&levels.includes(r.level)&&typeof r.note==='string'&&
+ (r.raw===null||(Array.isArray(r.raw)&&r.raw.length===2&&r.raw.every(v=>typeof v==='string'&&/^\d{1,2}\.\d{1,2}$/.test(v)&&convert(v,'inches')>=12&&convert(v,'decimal')<=1200)))&&
+ (r.turn==null||[0,1,2,3].includes(r.turn))&&(r.position==null||validPair(r.position,-12000,12000))&&(r.size===null||validPair(r.size,12,1200))&&Array.isArray(r.pieces)&&new Set(r.pieces.map(p=>p?.id)).size===r.pieces.length&&r.pieces.every(p=>p&&
+ typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()&&types.includes(p.type)&&validPair([p.w,p.h],1,1200)&&validPair([p.x,p.y],-1200,1200)));
+}
+let state=structuredClone(defaults), selected=null, floorSelection=null, drag=null, scale=1, editing=null;
+const active=()=>state.rooms.find(r=>r.id===state.active);
+const piece=()=>active().pieces.find(p=>p.id===selected);
+const id=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
+const round=n=>Math.round(n*100)/100;
+const display=n=>Math.floor(round(n)/12)+'′ '+round(round(n)%12)+'″';
+function convert(v,mode){const [feet,inches]=v.split('.').map(Number);return mode==='inches'?12*feet+inches:round(Number(v)*12);}
+const listingDimensions=r=>r.raw??knownRooms.get(r.id);
+const dimensions=r=>r.size??listingDimensions(r)?.map(v=>convert(v,state.units))??null;
+const sizeText=s=>s.map(display).join(' × ');
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state));$('status').textContent='Saved in this browser. Export a copy to share or back up.';}
+ catch{$('status').textContent='Browser storage is unavailable. Export your plan to keep a copy.';}
+}
+function button(label, action, cls=''){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=action;return b;}
+function nav(){
+ $('rooms').replaceChildren();
+ for(const level of levels){
+  const group=document.createElement('div');
+  if(floors.includes(level)){
+   const overview=button(level+' overview',()=>{state.floor=level;selected=null;floorSelection=null;save();render();},
+    'room floor-link'+(floorView()===level?' active':''));
+   if(floorView()===level)overview.setAttribute('aria-current','true');
+   group.append(overview);
+  }else{
+   const heading=document.createElement('p');
+   heading.className='group';heading.textContent=level;group.append(heading);
+  }
+  for(const r of state.rooms.filter(r=>r.level===level)){
+   const b=button(r.name,()=>openLayout(r),'room'+(!floorView()&&r===active()?' active':''));
+   if(!floorView()&&r===active())b.setAttribute('aria-current','true');
+   const sub=document.createElement('span');sub.textContent=dimensions(r)?sizeText(dimensions(r)):'Needs dimensions';b.append(sub);group.append(b);
+  }
+  $('rooms').append(group);
+ }
+}
+function openLayout(r){
+ state.active=r.id;state.floor=null;selected=null;floorSelection=null;save();render();
+}
+function add(name,w,h,type){
+ const r=active(), s=dimensions(r);if(!s)return;
+ const p={id:id(),name,w,h,type,x:Math.max(0,Math.round((s[0]-w)/2)),y:type==='opening'?0:Math.max(0,Math.round((s[1]-h)/2))};
+ r.pieces.push(p);selected=p.id;save();render();
+}
+async function loadCatalog(){
+ const status=$('catalogStatus');
+ try{
+  const response=await fetch('./furniture.json');
+  if(!response.ok)throw Error('Catalog unavailable');
+  const catalog=await response.json();
+  if(!Array.isArray(catalog)||!catalog.every(item=>item&&typeof item.name==='string'&&item.name.trim()&&
+   validPair([item.width,item.depth],1,1200)&&types.includes(item.type)))throw Error('Invalid catalog');
+  for(const {name,width,depth,type} of catalog){
+   const b=button(name,()=>add(name,width,depth,type));
+   const sub=document.createElement('small');sub.textContent=width+' × '+depth+' in';
+   b.append(sub);b.disabled=!dimensions(active());$('catalog').append(b);
+  }
+  status.hidden=true;
+ }catch{
+  status.textContent=location.protocol==='file:'?'Open Roomcraft through a web server to load the furniture catalog.':'The furniture catalog could not be loaded.';
+ }
+}
+$('custom').onclick=()=>{add('Custom piece',36,24,'other');$('pieceForm').elements.name.select();};
+function outside(p,s){return p.x<0||p.y<0||p.x+p.w>s[0]+.001||p.y+p.h>s[1]+.001;}
+function overlaps(p,q){return p.x<q.x+q.w&&q.x<p.x+p.w&&p.y<q.y+q.h&&q.y<p.y+p.h;}
+function updateFit(){
+ const r=active(),s=dimensions(r);
+ if(!s){$('fit').textContent='Add measurements to start a scaled layout.';return;}
+ const flags=new Set();
+ const furniture=r.pieces.filter(p=>!['rug','opening'].includes(p.type));
+ const beyond=r.pieces.filter(p=>outside(p,s));
+ for(let i=0;i<furniture.length;i++)for(let j=i+1;j<furniture.length;j++){
+  if(overlaps(furniture[i],furniture[j])){flags.add(furniture[i].id);flags.add(furniture[j].id);}
+ }
+ for(const node of $('board').querySelectorAll('.piece')){
+  node.classList.toggle('overlap',flags.has(node.dataset.id));
+  node.classList.toggle('outside',beyond.some(p=>p.id===node.dataset.id));
+ }
+ const messages=[];
+ if(flags.size)messages.push(flags.size+' furniture pieces overlap');
+ if(beyond.length)messages.push(beyond.length+(beyond.length===1?' piece extends':' pieces extend')+' beyond the room');
+ $('fit').textContent=messages.length?messages.join(' · '):r.pieces.length?'No furniture overlaps or out-of-room pieces. Rugs and openings are excluded from overlap checks.':'Add a piece to start. Grid squares are 1 ft × 1 ft.';
+}
+function position(node,p){
+ Object.assign(node.style,{left:p.x*scale+'px',top:p.y*scale+'px',width:p.w*scale+'px',height:p.h*scale+'px'});
+}
+function syncSelection(){
+ for(const node of $('board').querySelectorAll('.piece')){
+  const current=node.dataset.id===selected;
+  node.classList.toggle('selected',current);node.setAttribute('aria-pressed',String(current));
+ }
+ const p=piece(), form=$('pieceForm');form.hidden=!p;$('noPiece').hidden=!!p;
+ if(p)for(const k of ['name','w','h','x','y'])form.elements[k].value=p[k];
+}
+function board(){
+ const surface=$('board'),r=active(),s=dimensions(r);
+ surface.replaceChildren();
+ surface.classList.toggle('floor-board',!!floorView());
+ if(floorView()){showFloor();return;}
+ if(!s){
+  const box=document.createElement('div');box.className='empty';
+  const title=document.createElement('h2');title.textContent='How big is this room?';
+  const note=document.createElement('p');note.className='hint';note.textContent='The listing leaves these dimensions blank.';
+  box.append(title,note,button('Enter dimensions',()=>openRoom(r),'primary'));surface.append(box);updateFit();return;
+ }
+ scale=Math.min(Math.max(40,surface.clientWidth-80)/s[0],Math.max(40,surface.clientHeight-67)/s[1],5);
+ const plan=document.createElement('div');plan.className='plan';plan.style.width=s[0]*scale+'px';plan.style.height=s[1]*scale+'px';plan.style.backgroundSize=12*scale+'px '+12*scale+'px';
+ for(const [cls,n] of [['top-dim',s[0]],['side-dim',s[1]]]){
+  const label=document.createElement('span');label.className='dim '+cls;label.textContent=display(n);plan.append(label);
+ }
+ const ordered=[...r.pieces].sort((a,b)=>Number(b.type==='rug')-Number(a.type==='rug'));
+ for(const p of ordered){
+  const node=button(p.name,()=>{selected=p.id;syncSelection();},'piece '+p.type);
+  node.dataset.id=p.id;node.title=p.name+' · '+p.w+' × '+p.h+' in';position(node,p);
+  node.onpointerdown=e=>{
+   if(e.button!==0)return;
+   selected=p.id;syncSelection();node.focus();node.setPointerCapture(e.pointerId);
+   drag={p,x:e.clientX,y:e.clientY,startX:p.x,startY:p.y,scale,pointer:e.pointerId};
+  };
+  node.onpointermove=e=>{
+   if(!drag||drag.pointer!==e.pointerId||drag.p!==p)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<3)return;
+   drag.moved=true;
+   p.x=Math.round(Math.max(0,Math.min(s[0]-p.w,drag.startX+dx/drag.scale))*100)/100;
+   p.y=Math.round(Math.max(0,Math.min(s[1]-p.h,drag.startY+dy/drag.scale))*100)/100;
+   position(node,p);syncSelection();updateFit();
+  };
+  const end=e=>{if(drag?.pointer===e.pointerId){if(drag.moved)save();drag=null;}};
+  node.onpointerup=end;node.onpointercancel=end;node.onlostpointercapture=end;
+  node.onkeydown=e=>{
+   const offsets={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+   if(!offsets[e.key])return;e.preventDefault();
+   const [dx,dy]=offsets[e.key],step=e.shiftKey?12:1;
+   p.x=round(Math.max(0,Math.min(s[0]-p.w,p.x+dx*step)));p.y=round(Math.max(0,Math.min(s[1]-p.h,p.y+dy*step)));
+   selected=p.id;position(node,p);syncSelection();updateFit();save();
+  };
+  plan.append(node);
+ }
+ plan.onclick=e=>{if(e.target===plan){selected=null;syncSelection();}};
+ surface.append(plan);syncSelection();updateFit();
+}
+function floorRooms(level=floorView()){
+ return arrangeFloor(state.rooms.filter(r=>r.level===level),dimensions,knownRooms);
+}
+function saveRoomPosition(room,x,y){
+ room.position=[x,y].map(n=>round(Math.max(-12000,Math.min(12000,n))));
+}
+function saveFloorPositions(rooms){
+ for(const {room,x,y} of rooms)saveRoomPosition(room,x,y);
+}
+function selectedFloorRoom(){
+ return state.rooms.find(room=>room.id===floorSelection&&room.level===floorView());
+}
+function updateFloorActions(){
+ const room=selectedFloorRoom();
+ $('openFloorRoom').disabled=!room;$('rotateRoom').disabled=!room;
+ $('roomDetail').textContent=room?'Selected: '+room.name:'Whole floor';
+ $('deleteRoom').hidden=!canChangeRoom(room)||state.rooms.length<=1;
+ $('fit').textContent=canChangeRoom(room)
+  ?'Drag an edge handle to resize. Hold Alt or Option to bypass snapping.'
+  :'Drag a room to move it. Hold Alt or Option to bypass snapping.';
+}
+function showFloor(){
+ const surface=$('board'), rooms=floorRooms();
+ $('png').disabled=!rooms.length;
+ updateFloorActions();
+ if(!rooms.length){
+  const message=document.createElement('p');message.className='empty';
+  message.textContent='Add a room to start this floor plan.';surface.append(message);
+  $('fit').textContent='';return;
+ }
+ const bounds=floorBounds(rooms), padding=18;
+ const ratio=Math.min(Math.max(1,surface.clientWidth-padding*2)/bounds.w,
+  Math.max(1,surface.clientHeight-padding*2)/bounds.h,5);
+ const left=(surface.clientWidth-bounds.w*ratio)/2-bounds.x*ratio;
+ const top=(surface.clientHeight-bounds.h*ratio)/2-bounds.y*ratio;
+ const canvas=document.createElement('canvas'), dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.round(surface.clientWidth*dpr));
+ canvas.height=Math.max(1,Math.round(surface.clientHeight*dpr));
+ canvas.style.width=surface.clientWidth+'px';canvas.style.height=surface.clientHeight+'px';
+ canvas.setAttribute('aria-hidden','true');surface.append(canvas);
+ const context=canvas.getContext('2d');
+ const nodes=new Map(), handles=new Map();
+ function repaint(guides=[]){
+  context.setTransform(dpr,0,0,dpr,0,0);
+  context.clearRect(0,0,surface.clientWidth,surface.clientHeight);
+  context.translate(left,top);context.scale(ratio,ratio);
+  paintFloor(context,rooms,ratio);
+  context.setTransform(dpr,0,0,dpr,0,0);
+  context.save();
+  context.strokeStyle='#603a85';context.lineWidth=1;context.setLineDash([5,4]);
+  for(const {axis,coordinate} of guides){
+   context.beginPath();
+   if(axis==='x'){
+    const x=left+coordinate*ratio;
+    context.moveTo(x,0);context.lineTo(x,surface.clientHeight);
+   }else{
+    const y=top+coordinate*ratio;
+    context.moveTo(0,y);context.lineTo(surface.clientWidth,y);
+   }
+   context.stroke();
+  }
+  context.restore();
+ }
+ function place(entry){
+  const {room,x,y,w,h}=entry, node=nodes.get(room.id);
+  Object.assign(node.style,{left:left+x*ratio+'px',top:top+y*ratio+'px',
+   width:w*ratio+'px',height:h*ratio+'px'});
+  if(room.id!==floorSelection)return;
+  for(const [edge,handle] of handles){
+   const dx={left:0,right:w,top:w/2,bottom:w/2}[edge];
+   const dy={left:h/2,right:h/2,top:0,bottom:h}[edge];
+   Object.assign(handle.style,{left:left+(x+dx)*ratio+'px',top:top+(y+dy)*ratio+'px'});
+  }
+ }
+ function select(entry){
+  floorSelection=entry.room.id;
+  for(const [roomId,node] of nodes)node.setAttribute('aria-pressed',String(roomId===floorSelection));
+  for(const handle of handles.values())handle.remove();
+  handles.clear();
+  if(canChangeRoom(entry.room)){
+   for(const edge of ['left','right','top','bottom']){
+    const horizontal=edge==='top'||edge==='bottom';
+    const handle=button('',null,'floor-edge '+(horizontal?'horizontal':'vertical'));
+    handle.title='Resize '+entry.room.name+' from '+edge+' edge';
+    handle.setAttribute('aria-label',handle.title);handle.dataset.edge=edge;
+    handles.set(edge,handle);surface.append(handle);bindDrag(handle,entry,edge);
+   }
+  }
+  place(entry);updateFloorActions();
+ }
+ function commit(entry,next,edge){
+  saveFloorPositions(rooms);
+  saveRoomPosition(entry.room,next.x,next.y);
+  if(edge)entry.room.size=floorSize([next.w,next.h],next.turn);
+  save();board();restoreFloorFocus(entry.room,edge);
+ }
+ function bindDrag(node,entry,edge){
+  const horizontal=edge==='top'||edge==='bottom';
+  function adjust(start,dx,dy){
+   return edge?resizeFloorRoom(start,edge,horizontal?dy:dx):{...start,x:start.x+dx,y:start.y+dy};
+  }
+  function pointerAdjustment(e,start,startX,startY){
+   const next=adjust(start,(e.clientX-startX)/ratio,(e.clientY-startY)/ratio);
+   return e.altKey?{next,guides:[]}:snapFloorRoom(next,rooms,edge,8/ratio);
+  }
+  node.onpointerdown=e=>{
+   if(e.button!==0)return;
+   if(!edge&&floorSelection!==entry.room.id)select(entry);
+   drag={pointer:e.pointerId,node,startX:e.clientX,startY:e.clientY,start:{...entry}};
+   node.setPointerCapture(e.pointerId);
+  };
+  node.onpointermove=e=>{
+   if(drag?.node!==node||drag.pointer!==e.pointerId)return;
+   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+   if(!drag.moved&&(edge?Math.abs(horizontal?dy:dx):Math.hypot(dx,dy))<3)return;
+   drag.moved=true;
+   const {next,guides}=pointerAdjustment(e,drag.start,drag.startX,drag.startY);
+   Object.assign(entry,next);
+   if(edge)entry.measured=true;
+   place(entry);repaint(guides);
+  };
+  const end=e=>{
+   if(drag?.node!==node||drag.pointer!==e.pointerId)return;
+   const move=drag;drag=null;
+   if(!move.moved)return;
+   Object.assign(entry,move.start);
+   node.onclick=null;
+   commit(entry,pointerAdjustment(e,move.start,move.startX,move.startY).next,edge);
+  };
+  const cancel=e=>{
+   if(drag?.node!==node||drag.pointer!==e.pointerId)return;
+   Object.assign(entry,drag.start);drag=null;place(entry);repaint();
+  };
+  node.onpointerup=end;node.onpointercancel=cancel;node.onlostpointercapture=cancel;
+  node.onkeydown=e=>{
+   const offset={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+   if(!offset||(edge&&!offset[horizontal?1:0]))return;
+   e.preventDefault();
+   if(!edge&&floorSelection!==entry.room.id)select(entry);
+   const step=e.shiftKey?12:1;
+   commit(entry,adjust(entry,offset[0]*step,offset[1]*step),edge);
+  };
+ }
+ for(const entry of rooms){
+  const {room}=entry;
+  const node=button('',()=>{if(floorSelection!==room.id)select(entry);},'floor-room');
+  node.title=room.name+(entry.measured?' · '+sizeText([entry.w,entry.h]):' · Needs dimensions');
+  node.setAttribute('aria-label',node.title);node.setAttribute('aria-pressed','false');
+  node.dataset.room=room.id;nodes.set(room.id,node);
+  node.ondblclick=()=>openLayout(room);
+  place(entry);surface.append(node);bindDrag(node,entry);
+ }
+ const current=rooms.find(({room})=>room.id===floorSelection);
+ if(current)select(current);
+ repaint();
+}
+function restoreFloorFocus(room,edge){
+ const selector=edge?'.floor-edge':'.floor-room';
+ [...$('board').querySelectorAll(selector)]
+  .find(node=>edge?node.dataset.edge===edge:node.dataset.room===room.id)?.focus();
+}
+$('openFloorRoom').onclick=()=>{
+ const room=selectedFloorRoom();
+ if(room)openLayout(room);
+};
+$('rotateRoom').onclick=()=>{
+ const room=selectedFloorRoom();
+ if(!room)return;
+ saveFloorPositions(floorRooms());
+ room.turn=((room.turn??0)+1)%4;
+ save();board();
+};
+function render(){
+ const r=active(),s=dimensions(r);
+ $('units').value=state.units;
+ $('unitHint').textContent=state.units==='inches'?'11.11 is read as 11 ft 11 in.':'11.11 is read as 11.11 ft.';
+ const overview=floorView();
+ $('openFloorRoom').hidden=!overview;$('rotateRoom').hidden=!overview;
+ $('png').hidden=!overview;$('editRoom').hidden=!!overview||!canChangeRoom(r);$('copyRoom').hidden=!!overview;
+ $('deleteRoom').hidden=!!overview||!canChangeRoom(r)||state.rooms.length<=1;
+ $('furniture').hidden=!!overview;
+ $('furniture').parentElement.classList.toggle('floor-layout',!!overview);
+ $('roomTitle').textContent=overview??r.name;
+ $('roomDetail').textContent=overview?'Whole floor':[r.level,r.note,r.size?'Custom dimensions':listingDimensions(r)?'Listing '+listingDimensions(r).join(' × ')+' ft':'Unmeasured'].filter(Boolean).join(' · ');
+ for(const b of [...$('catalog').querySelectorAll('button'),$('custom')])b.disabled=!s;
+ nav();board();syncSelection();
+}
+$('units').onchange=e=>{state.units=e.target.value;save();render();};
+function openRoom(r){
+ if(r&&!canChangeRoom(r))return;
+ editing=r;
+ const form=$('roomForm'),s=r?dimensions(r):null;
+ $('dialogTitle').textContent=r?'Edit room':'Add room';$('roomError').textContent='';
+ form.elements.name.value=r?.name??'';form.elements.level.value=r?.level??floorView()??active().level;
+ form.elements.w.value=s?.[0]??'';form.elements.h.value=s?.[1]??'';
+ $('dialog').showModal();form.elements.name.focus();
+}
+$('editRoom').onclick=()=>openRoom(active());$('addRoom').onclick=()=>openRoom(null);$('cancel').onclick=()=>$('dialog').close();
+$('roomForm').onsubmit=e=>{
+ e.preventDefault();
+ if(editing&&!canChangeRoom(editing))return;
+ const f=e.currentTarget.elements,name=f.name.value.trim(),w=f.w.valueAsNumber,h=f.h.valueAsNumber;
+ if(!name||Number.isNaN(w)!==Number.isNaN(h)){ $('roomError').textContent='Enter a room name and either both measurements or neither.';return;}
+ const r=editing??{id:id(),pieces:[],raw:null,size:null,note:''};
+ const previous=dimensions(r);r.name=name;
+ if(r.level!==f.level.value)delete r.position;
+ r.level=f.level.value;
+ if(Number.isNaN(w)){r.size=null;r.raw=null;}
+ else if(!previous||w!==previous[0]||h!==previous[1])r.size=[w,h];
+ if(!editing)state.rooms.push(r);
+ $('dialog').close();openLayout(r);
+};
+$('deleteRoom').onclick=()=>{
+ const overview=floorView(), room=overview?selectedFloorRoom():active();
+ if(!canChangeRoom(room)||state.rooms.length<=1)return;
+ if(!confirm('Delete "'+room.name+'" and all its furniture?'))return;
+ if(floors.includes(room.level)){
+  saveFloorPositions(floorRooms(room.level).filter(entry=>entry.room.id!==room.id));
+ }
+ state.rooms=state.rooms.filter(other=>other.id!==room.id);
+ if(state.active===room.id){
+  state.active=(state.rooms.find(other=>other.level===room.level)??state.rooms[0]).id;
+ }
+ if(!overview&&floors.includes(room.level))state.floor=room.level;
+ selected=null;floorSelection=null;save();render();
+};
+$('copyRoom').onclick=()=>{
+ const copy=structuredClone(active());copy.id=id();delete copy.position;copy.name=(copy.name+' copy').slice(0,60);state.rooms.push(copy);
+ state.active=copy.id;selected=null;save();render();
+};
+$('pieceForm').onsubmit=e=>{
+ e.preventDefault();const p=piece(),f=e.currentTarget.elements;
+ if(!p||!f.name.value.trim())return;
+ p.name=f.name.value.trim();
+ for(const k of ['w','h','x','y'])p[k]=f[k].valueAsNumber;
+ save();render();
+};
+$('rotate').onclick=()=>{const p=piece();if(!p)return;[p.w,p.h]=[p.h,p.w];save();render();};
+$('duplicate').onclick=()=>{const p=piece();if(!p)return;const copy={...p,id:id(),x:Math.min(1200,p.x+6),y:Math.min(1200,p.y+6)};active().pieces.push(copy);selected=copy.id;save();render();};
+$('remove').onclick=()=>{const r=active();r.pieces=r.pieces.filter(p=>p.id!==selected);selected=null;save();render();};
+function download(blob,filename){
+ const url=URL.createObjectURL(blob), link=document.createElement('a');
+ link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('export').onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'roomcraft-plan.json');
+$('png').onclick=()=>{
+ const title=floorView(), rooms=floorRooms();
+ if(!title||!rooms.length)return;
+ exportFloorPng(title,rooms).toBlob(blob=>{
+  if(blob)download(blob,'roomcraft-'+title.toLowerCase().replaceAll(' ','-')+'.png');
+  else $('status').textContent='Could not create the floor PNG.';
+ },'image/png');
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  const incoming=JSON.parse(await file.text());if(!valid(incoming))throw Error('Invalid plan');
+  if(state.rooms.some(r=>r.pieces.length||r.size)||JSON.stringify(state.rooms)!==JSON.stringify(defaults.rooms)){
+   if(!confirm('Replace the current plan with this file? Export the current plan first if you want to keep a copy.'))return;
+  }
+  state=incoming;selected=null;floorSelection=null;save();render();
+ }catch{$('status').textContent='Could not import that file. Choose a Roomcraft plan exported as JSON.';}
+};
+async function initialize(){
+ document.body.inert=true;
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+ const hasSavedPlan=valid(saved)&&(
+  saved.units!==defaults.units||JSON.stringify(saved.rooms)!==JSON.stringify(defaults.rooms));
+ if(hasSavedPlan){
+  state=saved;
+ }else{
+  try{
+   const response=await fetch('./roomcraft-plan.json');
+   if(!response.ok)throw Error('Starter plan unavailable');
+   const starter=await response.json();
+   if(!valid(starter))throw Error('Invalid starter plan');
+   state=starter;
+  }catch{
+   $('status').textContent='The starter plan could not be loaded. The original rooms are available.';
+  }
+ }
+ render();
+ new ResizeObserver(()=>{if(!drag)board();}).observe($('board'));
+ document.body.inert=false;
+ loadCatalog();
+}
+initialize();
+</script></body></html>

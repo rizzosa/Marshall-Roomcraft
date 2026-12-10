@@ -1,0 +1,273 @@
+{
+  "units": "inches",
+  "active": "r11",
+  "rooms": [
+    {
+      "id": "r0",
+      "level": "First Level",
+      "name": "Dining Room",
+      "raw": [
+        "13.2",
+        "13.8"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        275.51,
+        17.96
+      ]
+    },
+    {
+      "id": "r1",
+      "level": "First Level",
+      "name": "Half Bath",
+      "raw": null,
+      "size": [
+        108.36,
+        59.98
+      ],
+      "note": "",
+      "pieces": [],
+      "position": [
+        167.05,
+        -42.23
+      ]
+    },
+    {
+      "id": "r2",
+      "level": "First Level",
+      "name": "Kitchen",
+      "raw": [
+        "11.4",
+        "12.3"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        275.41,
+        -129.25
+      ]
+    },
+    {
+      "id": "r3",
+      "level": "First Level",
+      "name": "Living Room",
+      "raw": [
+        "13.2",
+        "13.4"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        275.51,
+        181.96
+      ]
+    },
+    {
+      "id": "r4",
+      "level": "Second Level",
+      "name": "Bedroom 2",
+      "raw": [
+        "13.2",
+        "13.4"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        297.28,
+        -20
+      ]
+    },
+    {
+      "id": "r5",
+      "level": "Second Level",
+      "name": "Bedroom 3",
+      "raw": [
+        "12.6",
+        "11.8"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        214.15,
+        -242.03
+      ]
+    },
+    {
+      "id": "r6",
+      "level": "Second Level",
+      "name": "Full Bath",
+      "raw": null,
+      "size": [
+        83.13,
+        116.53
+      ],
+      "note": "Shower",
+      "pieces": [],
+      "position": [
+        214.15,
+        188.47
+      ]
+    },
+    {
+      "id": "r7",
+      "level": "Second Level",
+      "name": "Primary Bedroom",
+      "raw": [
+        "13.2",
+        "13.9"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        297.28,
+        140
+      ]
+    },
+    {
+      "id": "r8",
+      "level": "Basement",
+      "name": "Bedroom 4",
+      "raw": [
+        "12.5",
+        "11.11"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        165,
+        17.59
+      ]
+    },
+    {
+      "id": "r9",
+      "level": "Basement",
+      "name": "Full Bath",
+      "raw": null,
+      "size": [
+        149,
+        72
+      ],
+      "note": "Tub & shower",
+      "pieces": [],
+      "position": [
+        165,
+        -54.41
+      ]
+    },
+    {
+      "id": "r10",
+      "level": "Basement",
+      "name": "Laundry",
+      "raw": null,
+      "size": [
+        164,
+        85.26
+      ],
+      "note": "",
+      "pieces": [],
+      "position": [
+        97,
+        -139.67
+      ]
+    },
+    {
+      "id": "r11",
+      "level": "Basement",
+      "name": "Recreation",
+      "raw": [
+        "12.9",
+        "18.1"
+      ],
+      "size": null,
+      "note": "",
+      "pieces": [],
+      "position": [
+        97,
+        160.59
+      ],
+      "turn": 1
+    },
+    {
+      "id": "r12",
+      "level": "Other Rooms",
+      "name": "Full Bath",
+      "raw": null,
+      "size": null,
+      "note": "Shower",
+      "pieces": []
+    },
+    {
+      "id": "2323019d-addc-4c3f-beb3-d99c7766b0fe",
+      "pieces": [],
+      "raw": null,
+      "size": [
+        108.36,
+        327.31
+      ],
+      "note": "",
+      "name": "Entry Way",
+      "level": "First Level",
+      "position": [
+        167.05,
+        18.7
+      ]
+    },
+    {
+      "id": "bfa72f12-511e-44ff-85b6-31509fb02941",
+      "pieces": [],
+      "raw": null,
+      "size": [
+        66.87,
+        82.03
+      ],
+      "note": "",
+      "name": "Full bath",
+      "level": "Second Level",
+      "position": [
+        297.28,
+        -102.03
+      ]
+    },
+    {
+      "id": "263b52b0-4b6b-4dce-91d4-5bb3927a980a",
+      "pieces": [],
+      "raw": null,
+      "size": [
+        83.13,
+        290.5
+      ],
+      "note": "",
+      "name": "Hallway",
+      "level": "Second Level",
+      "position": [
+        214.15,
+        -102.03
+      ]
+    },
+    {
+      "id": "c7bac866-d5f5-418d-a098-74455b27c699",
+      "pieces": [],
+      "raw": null,
+      "size": [
+        68,
+        215
+      ],
+      "note": "",
+      "name": "Hallway",
+      "level": "Basement",
+      "position": [
+        97,
+        -54.41
+      ]
+    }
+  ],
+  "floor": "Basement"
+}
